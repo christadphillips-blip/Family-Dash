@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Family Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F7F4EF;
+    --warm-white: #FDFCFA;
+    --charcoal: #2C2C2A;
+    --muted: #888780;
+    --border: rgba(44,44,42,0.1);
+    --green: #3B6D11;
+    --green-light: #EAF3DE;
+    --amber: #854F0B;
+    --amber-light: #FAEEDA;
+    --blue: #185FA5;
+    --blue-light: #E6F1FB;
+    --coral: #993C1D;
+    --coral-light: #FAECE7;
+    --purple: #534AB7;
+    --purple-light: #EEEDFE;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--charcoal);
+    min-height: 100vh;
+    padding: 1.5rem;
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .family-name { font-family: 'DM Serif Display', serif; font-size: 2rem; color: var(--charcoal); line-height: 1; }
+  .top-date { font-size: 0.85rem; color: var(--muted); font-weight: 300; margin-top: 4px; }
+  .top-time { font-size: 1.8rem; font-weight: 300; color: var(--charcoal); line-height: 1.1; text-align: right; }
+  .grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+  .grid-bottom { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+  .card { background: var(--warm-white); border-radius: 16px; border: 1px solid var(--border); padding: 1.25rem; }
+  .card-title { font-size: 0.65rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 1rem; }
+  .event { display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+  .event:last-child { border-bottom: none; }
+  .event-dot { width: 7px; height: 7px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+  .event-name { font-size: 0.82rem; color: var(--charcoal); }
+  .event-meta { font-size: 0.72rem; color: var(--muted); margin-top: 1px; }
+  .event-who { margin-left: auto; }
+  .pill { display: inline-block; font-size: 0.65rem; font-weight: 500; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+  .pill-mum { background: var(--coral-light); color: var(--coral); }
+  .pill-dad { background: var(--blue-light); color: var(--blue); }
+  .pill-hannah { background: var(--purple-light); color: var(--purple); }
+  .pill-henry { background: var(--green-light); color: var(--green); }
+  .pill-all { background: var(--amber-light); color: var(--amber); }
+  #events-list { max-height: 220px; overflow-y: auto; }
+  .weather-big { font-size: 2.2rem; font-weight: 300; line-height: 1; margin-bottom: 4px; }
+  .weather-desc { font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
+  .weather-sub { font-size: 0.72rem; color: var(--muted); }
+  .meal-row { display: flex; align-items: center; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--border); }
+  .meal-row:last-child { border-bottom: none; }
+  .meal-day { font-size: 0.7rem; color: var(--muted); width: 28px; flex-shrink: 0; font-weight: 500; }
+  .meal-name { font-size: 0.82rem; color: var(--charcoal); flex: 1; }
+  .meal-today { font-weight: 500; color: var(--amber); }
+  .meal-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); flex-shrink: 0; }
+  input[type="text"] {
+    font-family: 'DM Sans', sans-serif; font-size: 0.82rem;
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 4px 8px; background: var(--cream); color: var(--charcoal); width: 100%; outline: none;
+  }
+  input[type="text"]:focus { border-color: var(--blue); }
+  .person-chores { margin-bottom: 0.85rem; }
+  .person-chores:last-child { margin-bottom: 0; }
+  .person-label { font-size: 0.65rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+  .chore-item { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
+  .chore-check {
+    width: 15px; height: 15px; border: 1.5px solid var(--border); border-radius: 4px;
+    cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.15s;
+  }
+  .chore-check.checked { border-color: var(--green); background: var(--green); }
+  .chore-check.checked::after { content: '✓'; font-size: 9px; color: white; font-weight: 700; }
+  .chore-label { font-size: 0.8rem; color: var(--charcoal); }
+  .chore-label.done { color: var(--muted); text-decoration: line-through; }
+  .reset-note { font-size: 0.68rem; color: var(--muted); margin-top: 0.75rem; }
+  .ex-person { margin-bottom: 0.85rem; }
+  .ex-person:last-child { margin-bottom: 0; }
+  .ex-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .ex-name { font-size: 0.78rem; font-weight: 500; }
+  .ex-count { font-size: 0.7rem; color: var(--muted); }
+  .ex-bar { height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; margin-bottom: 5px; }
+  .ex-fill { height: 100%; border-radius: 3px; }
+  .ex-days { display: flex; gap: 4px; }
+  .ex-day {
+    width: 22px; height: 22px; border-radius: 5px; border: 1px solid var(--border);
+    background: var(--cream); cursor: pointer; font-size: 0.6rem; color: var(--muted);
+    display: flex; align-items: center; justify-content: center; font-weight: 500; transition: all 0.15s;
+  }
+  .ex-day.active { color: white; }
+  .edit-btn {
+    font-family: 'DM Sans', sans-serif; font-size: 0.65rem; color: var(--blue);
+    cursor: pointer; background: none; border: none; padding: 0; margin-left: 8px;
+  }
+  .done-btn {
+    font-family: 'DM Sans', sans-serif; font-size: 0.75rem; padding: 4px 12px;
+    border: 1px solid var(--border); border-radius: 6px; background: var(--charcoal);
+    color: white; cursor: pointer; margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div>
+    <div class="family-name">The Family</div>
+    <div class="top-date" id="top-date"></div>
+  </div>
+  <div class="top-time" id="top-time"></div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <div class="card-title">Today's schedule</div>
+    <div id="cal-loading" style="font-size:0.82rem;color:var(--muted);">Loading calendar...</div>
+    <div id="events-list" style="display:none;"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Melbourne today</div>
+    <div class="weather-big" id="w-temp">—°</div>
+    <div class="weather-desc" id="w-desc">Loading...</div>
+    <div class="weather-sub" id="w-sub"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      This week's dinners
+      <button class="edit-btn" onclick="toggleMealEdit()">(edit)</button>
+    </div>
+    <div id="meals-view"></div>
+    <div id="meals-edit" style="display:none;"></div>
+  </div>
+</div>
+
+<div class="grid-bottom">
+  <div class="card">
+    <div class="card-title">Chores — Hannah & Henry</div>
+    <div class="person-chores">
+      <div class="person-label" style="color:var(--purple);">Hannah</div>
+      <div id="chores-hannah"></div>
+    </div>
+    <div class="person-chores">
+      <div class="person-label" style="color:var(--green);">Henry</div>
+      <div id="chores-henry"></div>
+    </div>
+    <div class="reset-note" id="reset-note"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Chores — Mum & Dad</div>
+    <div class="person-chores">
+      <div class="person-label" style="color:var(--coral);">Mum</div>
+      <div id="chores-mum"></div>
+    </div>
+    <div class="person-chores">
+      <div class="person-label" style="color:var(--blue);">Dad</div>
+      <div id="chores-dad"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Exercise this week</div>
+    <div id="exercise"></div>
+  </div>
+</div>
+
+<script>
+const ICAL_URL = 'https://corsproxy.io/?url=webcal://p117-caldav.icloud.com/published/2/MTE3NTg0NDAxMTE3NTg0NL9OuUXqLGEQ0JkEUrl7mTbdINZMAs9udNHLBhRGsVZz';
+const MEMBERS = ['Mum','Dad','Hannah','Henry'];
+const PILL = { Mum:'pill-mum', Dad:'pill-dad', Hannah:'pill-hannah', Henry:'pill-henry', All:'pill-all' };
+const EX_COLOR = { Mum:'var(--coral)', Dad:'var(--blue)', Hannah:'var(--purple)', Henry:'var(--green)' };
+const DOT_COLOR = { Mum:'#D85A30', Dad:'#378ADD', Hannah:'#7F77DD', Henry:'#639922', All:'#BA7517' };
+const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WEEK = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const DEFAULT_CHORES = {
+  Hannah: ['Set the table','Pack dishwasher','Tidy bedroom'],
+  Henry:  ['Set the table','Feed pets','Tidy bedroom'],
+  Mum:    ['School lunches','Grocery order','Laundry'],
+  Dad:    ['Take out bins','Vacuum','School drop-off']
+};
+
+function loadState(key, fallback) {
+  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback(); }
+  catch(e) { return fallback(); }
+}
+
+function defaultChores() {
+  const d = {};
+  for (const p of MEMBERS) d[p] = DEFAULT_CHORES[p].map((t,i) => ({id:p+i, text:t, done:false}));
+  return d;
+}
+function defaultExercise() {
+  const d = {};
+  for (const p of MEMBERS) d[p] = {Mon:false,Tue:false,Wed:false,Thu:false,Fri:false,Sat:false,Sun:false};
+  return d;
+}
+function defaultMeals() { return {Mon:'',Tue:'',Wed:'',Thu:'',Fri:'',Sat:'',Sun:''}; }
+
+let meals = loadState('fm-meals', defaultMeals);
+let chores = loadState('fm-chores', defaultChores);
+let exercise = loadState('fm-exercise', defaultExercise);
+let mealEditing = false;
+
+// Clock
+function updateClock() {
+  const now = new Date();
+  const h = now.getHours().toString().padStart(2,'0');
+  const m = now.getMinutes().toString().padStart(2,'0');
+  document.getElementById('top-time').textContent = h + ':' + m;
+  document.getElementById('top-date').textContent =
+    DAYS[now.getDay()] + ' ' + now.getDate() + ' ' + MONTHS[now.getMonth()] + ' ' + now.getFullYear();
+}
+updateClock();
+setInterval(updateClock, 30000);
+
+// Weather
+async function loadWeather() {
+  try {
+    const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=-37.8136&longitude=144.9631&current=temperature_2m,weathercode,windspeed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=Australia/Melbourne&forecast_days=1');
+    const d = await r.json();
+    const temp = Math.round(d.current.temperature_2m);
+    const max = Math.round(d.daily.temperature_2m_max[0]);
+    const min = Math.round(d.daily.temperature_2m_min[0]);
+    const code = d.current.weathercode;
+    const descs = {0:'Clear skies',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Foggy',51:'Light drizzle',61:'Light rain',63:'Moderate rain',80:'Rain showers',95:'Thunderstorm'};
+    document.getElementById('w-temp').textContent = temp + '°';
+    document.getElementById('w-desc').textContent = descs[code] || 'Variable';
+    document.getElementById('w-sub').textContent = 'High ' + max + '°  Low ' + min + '°  Wind ' + Math.round(d.current.windspeed_10m) + ' km/h';
+  } catch(e) { document.getElementById('w-desc').textContent = 'Unavailable'; }
+}
+loadWeather();
+
+// Calendar
+function parseIcal(text) {
+  return text.split('BEGIN:VEVENT').slice(1).map(block => {
+    const get = k => { const m = block.match(new RegExp(k + '[^:]*:([^\r\n]+')); return m ? m[1].trim() : ''; };
+    return { summary: get('SUMMARY'), dtstart: get('DTSTART'), dtend: get('DTEND') };
+  }).filter(e => e.summary && e.dtstart);
+}
+
+function parseDate(str) {
+  if (str.length === 8) {
+    return { allDay: true, date: new Date(+str.slice(0,4), +str.slice(4,6)-1, +str.slice(6,8)) };
+  }
+  const d = new Date(+str.slice(0,4), +str.slice(4,6)-1, +str.slice(6,8), +str.slice(9,11), +str.slice(11,13));
+  return { allDay: false, date: d };
+}
+
+function fmtTime(date, allDay) {
+  if (allDay) return 'All day';
+  let h = date.getHours(), m = date.getMinutes();
+  const ap = h >= 12 ? 'pm' : 'am';
+  h = h % 12 || 12;
+  return h + (m ? ':' + m.toString().padStart(2,'0') : '') + ' ' + ap;
+}
+
+function guessPerson(s) {
+  s = s.toLowerCase();
+  if (s.includes('hannah')) return 'Hannah';
+  if (s.includes('henry')) return 'Henry';
+  if (s.includes('mum') || s.includes('mom')) return 'Mum';
+  if (s.includes('dad')) return 'Dad';
+  return 'All';
+}
+
+async function loadCalendar() {
+  const list = document.getElementById('events-list');
+  const loading = document.getElementById('cal-loading');
+  try {
+    const res = await fetch(ICAL_URL);
+    if (!res.ok) throw new Error();
+    const text = await res.text();
+    const events = parseIcal(text);
+    const today = new Date(); today.setHours(0,0,0,0);
+    const todays = events.filter(ev => {
+      const d = new Date(parseDate(ev.dtstart).date); d.setHours(0,0,0,0);
+      return d.getTime() === today.getTime();
+    }).sort((a,b) => parseDate(a.dtstart).date - parseDate(b.dtstart).date);
+
+    loading.style.display = 'none';
+    list.style.display = 'block';
+
+    if (!todays.length) {
+      list.innerHTML = '<div style="font-size:0.82rem;color:var(--muted);padding:8px 0;">No events today</div>';
+      return;
+    }
+    list.innerHTML = todays.map(ev => {
+      const { date, allDay } = parseDate(ev.dtstart);
+      const p = guessPerson(ev.summary);
+      return `<div class="event">
+        <div class="event-dot" style="background:${DOT_COLOR[p]};"></div>
+        <div>
+          <div class="event-name">${ev.summary}</div>
+          <div class="event-meta">${fmtTime(date, allDay)}</div>
+        </div>
+        <div class="event-who"><span class="pill ${PILL[p]}">${p}</span></div>
+      </div>`;
+    }).join('');
+  } catch(e) {
+    loading.style.display = 'none';
+    list.style.display = 'block';
+    list.innerHTML = '<div style="font-size:0.82rem;color:var(--muted);">Could not load calendar</div>';
+  }
+}
+loadCalendar();
+setInterval(loadCalendar, 5 * 60 * 1000);
+
+// Meals
+function todayKey() { return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date().getDay()]; }
+
+function renderMeals() {
+  const today = todayKey();
+  const view = document.getElementById('meals-view');
+  const edit = document.getElementById('meals-edit');
+  if (mealEditing) {
+    view.style.display = 'none';
+    edit.style.display = 'block';
+    edit.innerHTML = WEEK.map(d => `
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+        <span class="meal-day">${d}</span>
+        <input type="text" value="${meals[d]||''}" placeholder="Dinner..." onchange="meals['${d}']=this.value;localStorage.setItem('fm-meals',JSON.stringify(meals));" />
+      </div>`).join('') + `<button class="done-btn" onclick="toggleMealEdit()">Done</button>`;
+  } else {
+    edit.style.display = 'none';
+    view.style.display = 'block';
+    view.innerHTML = WEEK.map(d => {
+      const isToday = d === today;
+      return `<div class="meal-row">
+        ${isToday ? '<div class="meal-dot"></div>' : ''}
+        <div class="meal-day" style="${isToday?'color:var(--amber);':''}">${d}</div>
+        <div class="meal-name ${isToday?'meal-today':''}">${meals[d]||'<span style="color:var(--muted);font-style:italic;font-size:0.75rem;">not set</span>'}</div>
+      </div>`;
+    }).join('');
+  }
+}
+function toggleMealEdit() { mealEditing = !mealEditing; renderMeals(); }
+renderMeals();
+
+// Chores
+function renderChores() {
+  for (const p of MEMBERS) {
+    const el = document.getElementById('chores-' + p.toLowerCase());
+    if (!el) continue;
+    el.innerHTML = chores[p].map(c => `
+      <div class="chore-item">
+        <div class="chore-check ${c.done?'checked':''}" onclick="toggleChore('${p}','${c.id}')"></div>
+        <span class="chore-label ${c.done?'done':''}">${c.text}</span>
+      </div>`).join('');
+  }
+  const note = document.getElementById('reset-note');
+  if (note) {
+    const d = new Date(), day = d.getDay(), diff = day === 0 ? 7 : 7 - day;
+    d.setDate(d.getDate() + diff);
+    note.textContent = 'Resets Sunday ' + d.getDate() + ' ' + MONTHS[d.getMonth()];
+  }
+}
+function toggleChore(p, id) {
+  const c = chores[p].find(x => x.id === id);
+  if (c) { c.done = !c.done; localStorage.setItem('fm-chores', JSON.stringify(chores)); renderChores(); }
+}
+
+// Chore auto-reset on Sunday
+(function() {
+  const last = localStorage.getItem('fm-chore-reset');
+  const now = new Date();
+  if (now.getDay() === 0 && last !== now.toDateString()) {
+    for (const p of MEMBERS) chores[p].forEach(c => c.done = false);
+    localStorage.setItem('fm-chores', JSON.stringify(chores));
+    localStorage.setItem('fm-chore-reset', now.toDateString());
+  }
+})();
+renderChores();
+
+// Exercise
+function renderExercise() {
+  document.getElementById('exercise').innerHTML = MEMBERS.map(p => {
+    const days = exercise[p];
+    const count = Object.values(days).filter(Boolean).length;
+    const pct = Math.round((count/7)*100);
+    return `<div class="ex-person">
+      <div class="ex-header">
+        <span class="ex-name">${p}</span>
+        <span class="ex-count">${count}/7 days</span>
+      </div>
+      <div class="ex-bar"><div class="ex-fill" style="width:${pct}%;background:${EX_COLOR[p]};"></div></div>
+      <div class="ex-days">
+        ${WEEK.map(d => `<div class="ex-day ${days[d]?'active':''}" style="${days[d]?'background:'+EX_COLOR[p]+';border-color:'+EX_COLOR[p]+';':''}" onclick="toggleEx('${p}','${d}')">${d[0]}</div>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+function toggleEx(p, d) {
+  exercise[p][d] = !exercise[p][d];
+  localStorage.setItem('fm-exercise', JSON.stringify(exercise));
+  renderExercise();
+}
+
+// Exercise reset on Monday
+(function() {
+  const last = localStorage.getItem('fm-ex-reset');
+  const now = new Date();
+  if (now.getDay() === 1 && last !== now.toDateString()) {
+    exercise = defaultExercise();
+    localStorage.setItem('fm-exercise', JSON.stringify(exercise));
+    localStorage.setItem('fm-ex-reset', now.toDateString());
+  }
+})();
+renderExercise();
+</script>
+</body>
+</html>
